@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Продажа и обратная покупка</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.5 system-ui,sans-serif;max-width:460px;margin:0 auto;padding:24px 16px}
+h1{font-size:22px}td{padding:6px 8px 6px 0;border-bottom:1px solid #8884;vertical-align:top}table{width:100%;border-collapse:collapse}
+button{width:100%;padding:14px;font-size:17px;margin-top:16px;border:0;border-radius:8px;background:#0a6cff;color:#fff}button:disabled{opacity:.4}
+#st{word-break:break-all}</style></head><body>
+<h1>Продажа 22 000 000</h1><div id="tc"></div>
+<table><tr><td>Продажа</td><td>22 000 000 токенов, приложено 0.29 TON</td></tr>
+<tr><td>Покупка</td><td>0.000004481 TON, приложено 0.200004481 TON</td></tr>
+<tr><td>Кошелёк</td><td>0:8a8d…c79fb</td></tr></table>
+<p><b>limit = 0</b>, защиты от проскальзывания нет. Сообщения выполняются независимо. Проверьте эмуляцию в кошельке.</p>
+<button id="go" disabled>Отправить на подпись</button><p id="st">Подключите кошелёк.</p>
+<script src="https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js"></script>
+<script>
+const ME="0:8a8d8467316fb311ef7f04a9cf4df8a765df22de54f6d5d97dd6100e513c79fb";
+const MESSAGES=[{"address": "EQC0yQU_kL4uNSv0IsrT6WZMRNPqULPodtuuTefnvzAueL1C", "amount": "290000000", "payload": "te6ccgEBAwEA0QABtg+KfqUAAAAAayrO7HTijiKQ8AAIAI3yNRA4Gm35DyFxR/WqO5eeHbf7+5TqIQkcg17FLO5/ACKjYRnMW+zEe9/BKnPTfinZd8i3lT21dl91hAOUTx5+yB3NZQEBAU3joNSCgAhJ3sh13PCfJAhQdfrf+my0dNFLS//3HJ46ftQsDsKIoEACAI4AAAAAgBFRsIzmLfZiPe/glTnpvxTsu+Rbyp7auy+6wgHKJ48/cAIqNhGcxb7MR738Eqc9N+Kdl3yLeVPbV2X3WEA5RPHn7A=="}, {"address": "EQDa4VOnTYlLvDJ0gZjNYm5PXfSmmtL6Vs6A_CZEtXCNICq_", "amount": "200004481", "payload": "te6ccgEBAgEAfQABYeoGGF0AAAAAayrO7SEYGACEneyHXc8J8kCFB1+t/6bLR00UtL//ccnjp+1CwOwoigQBAI4AAAAAgBFRsIzmLfZiPe/glTnpvxTsu+Rbyp7auy+6wgHKJ48/cAIqNhGcxb7MR738Eqc9N+Kdl3yLeVPbV2X3WEA5RPHn7A=="}];
+const go=document.getElementById("go"),st=document.getElementById("st");
+const ui=new TON_CONNECT_UI.TonConnectUI({manifestUrl:new URL("tonconnect-manifest.json",location.href).href,buttonRootId:"tc"});
+ui.onStatusChange(w=>{const ok=!!w&&w.account.address.toLowerCase()===ME;go.disabled=!ok;
+st.textContent=!w?"Подключите кошелёк.":ok?"Кошелёк подходит.":"Подключён другой кошелёк, нужен 0:8a8d…c79fb.";});
+go.onclick=async()=>{go.disabled=true;st.textContent="Подтвердите в кошельке.";
+try{await ui.sendTransaction({validUntil:Math.floor(Date.now()/1000)+300,network:"-239",from:ME,messages:MESSAGES});
+st.textContent="Отправлено. Проверьте оба сообщения в Tonviewer.";}
+catch(e){st.textContent="Не отправлено: "+e.message;}go.disabled=false;};
+</script></body></html>
